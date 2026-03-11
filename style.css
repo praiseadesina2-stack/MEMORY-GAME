@@ -1,0 +1,610 @@
+    /* ========================================
+       COSMIC MEMORY GAME - FUTURISTIC DESIGN
+       ======================================== */
+
+    :root {
+      --primary: #00f2fe;
+      --secondary: #a619f8;
+      --accent: #ffd700;
+      --bg-dark: #000000;
+      --bg-card: #0a0e27;
+      --text-light: #ffffff;
+      --success: #00ff88;
+      --error: #ff3366;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Orbitron', sans-serif;
+      background: radial-gradient(ellipse at bottom, #0d1d31 0%, #0c0d13 100%);
+      color: var(--text-light);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ========================================
+       ANIMATED STARFIELD BACKGROUND
+       ======================================== */
+
+    .stars, .stars2, .stars3 {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .stars {
+      background: transparent url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"><circle cx="1" cy="1" r="1" fill="white" opacity="0.8"/></svg>') repeat;
+      animation: animateStars 50s linear infinite;
+    }
+
+    .stars2 {
+      background: transparent url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="3" height="3"><circle cx="1.5" cy="1.5" r="1" fill="white" opacity="0.5"/></svg>') repeat;
+      animation: animateStars 100s linear infinite;
+    }
+
+    .stars3 {
+      background: transparent url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"><circle cx="2" cy="2" r="1.5" fill="white" opacity="0.3"/></svg>') repeat;
+      animation: animateStars 150s linear infinite;
+    }
+
+    @keyframes animateStars {
+      from { transform: translateY(0px); }
+      to { transform: translateY(-2000px); }
+    }
+
+    /* ========================================
+       GAME WRAPPER & LAYOUT
+       ======================================== */
+
+    .game-wrapper {
+      text-align: center;
+      width: 95%;
+      max-width: 1200px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 25px;
+      padding: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ========================================
+       HEADER
+       ======================================== */
+
+    .game-header {
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-family: 'Russo One', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradientShift 3s ease infinite;
+      text-shadow: 0 0 30px rgba(0, 242, 254, 0.5);
+      letter-spacing: 3px;
+      margin-bottom: 10px;
+    }
+
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .subtitle {
+      font-size: 1rem;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      opacity: 0.8;
+    }
+
+    /* ========================================
+       SCOREBOARD
+       ======================================== */
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+      width: 100%;
+      max-width: 800px;
+    }
+
+    .stat-card {
+      background: rgba(10, 14, 39, 0.7);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(0, 242, 254, 0.3);
+      border-radius: 15px;
+      padding: 15px 20px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(0, 242, 254, 0.1), transparent);
+      transform: rotate(45deg);
+      transition: all 0.5s;
+    }
+
+    .stat-card:hover::before {
+      left: 100%;
+    }
+
+    .stat-card:hover {
+      border-color: var(--primary);
+      box-shadow: 0 0 25px rgba(0, 242, 254, 0.4);
+      transform: translateY(-3px);
+    }
+
+    .stat-card.highlight {
+      border-color: var(--accent);
+      background: rgba(255, 215, 0, 0.05);
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--primary);
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--text-light);
+      text-shadow: 0 0 10px rgba(0, 242, 254, 0.5);
+    }
+
+    /* ========================================
+       GAME CONTROLS
+       ======================================== */
+
+    .game-controls {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .restart-btn, .sound-toggle {
+      background: linear-gradient(135deg, var(--secondary), var(--primary));
+      border: none;
+      padding: 15px 35px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: var(--text-light);
+      font-family: 'Orbitron', sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 0 20px rgba(166, 25, 248, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .restart-btn::before, .sound-toggle::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    .restart-btn:hover::before, .sound-toggle:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    .restart-btn:hover, .sound-toggle:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 35px rgba(0, 242, 254, 0.6);
+    }
+
+    .restart-btn:active, .sound-toggle:active {
+      transform: scale(0.98);
+    }
+
+    .btn-icon {
+      font-size: 1.3rem;
+    }
+
+    .sound-toggle {
+      padding: 15px;
+      width: 60px;
+      height: 60px;
+      justify-content: center;
+    }
+
+    /* ========================================
+       GAME BOARD
+       ======================================== */
+
+    .maincontainer {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 12px;
+      width: 90vw;
+      max-width: 900px;
+      aspect-ratio: 6 / 4;
+      background: rgba(10, 14, 39, 0.5);
+      border-radius: 20px;
+      padding: 20px;
+      border: 2px solid rgba(0, 242, 254, 0.2);
+      box-shadow: 0 0 40px rgba(0, 242, 254, 0.2);
+    }
+
+    /* Each card gets its own perspective so preserve-3d works */
+    .card-wrap {
+      perspective: 600px;
+    }
+
+    /* ========================================
+       CARDS
+       ======================================== */
+
+    @keyframes cardEntrance {
+      from { opacity: 0; transform: scale(0); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    .thecard {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1);
+      cursor: pointer;
+      animation: cardEntrance 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+    }
+
+    /* Once animation ends, animation no longer owns transform — transition takes over */
+    .thecard.ready {
+      animation: none;
+    }
+
+    .thecard.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .thecard.matched {
+      animation: matchSuccess 0.6s ease forwards;
+      transform: rotateY(180deg);
+    }
+
+    @keyframes matchSuccess {
+      0%   { transform: rotateY(180deg) scale(1); }
+      50%  { transform: rotateY(180deg) scale(1.12); }
+      100% { transform: rotateY(180deg) scale(1); }
+    }
+
+    .thecard.shake {
+      animation: shake 0.5s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+
+    .thefront, .theback {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 15px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border: 3px solid rgba(0, 242, 254, 0.3);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s ease;
+      overflow: hidden;
+    }
+
+    .thefront {
+      background: linear-gradient(135deg, #1a1f3a, #2d1b4e);
+    }
+
+    .thefront::before {
+      content: '?';
+      font-size: 3rem;
+      color: var(--primary);
+      font-weight: 900;
+      opacity: 0.3;
+      text-shadow: 0 0 20px rgba(0, 242, 254, 0.6);
+      z-index: 1;
+    }
+
+    .thefront::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(0, 242, 254, 0.1), transparent);
+      animation: shimmer 3s infinite;
+    }
+
+    @keyframes shimmer {
+      0%   { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+      100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+    }
+
+    /* Back of card — image version */
+    .theback {
+      background: linear-gradient(135deg, #1a1f3a, #2d1b4e);
+      transform: rotateY(180deg);
+      border-color: rgba(255, 215, 0, 0.5);
+      padding: 6px;
+    }
+
+    .theback img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 11px;
+      display: block;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* Fallback emoji if image fails */
+    .theback .emoji-fallback {
+      font-size: clamp(2rem, 4vw, 3rem);
+      display: none;
+    }
+
+    .theback img.broken + .emoji-fallback {
+      display: block;
+    }
+
+    .thecard:hover .thefront {
+      border-color: var(--primary);
+      box-shadow: 0 0 25px rgba(0, 242, 254, 0.6);
+    }
+
+    .thecard.matched .theback {
+      border-color: var(--success);
+      box-shadow: 0 0 18px rgba(0, 255, 136, 0.5);
+    }
+
+    /* ========================================
+       GAME STATUS
+       ======================================== */
+
+    .game-status {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--accent);
+      min-height: 30px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    /* ========================================
+       VICTORY MODAL
+       ======================================== */
+
+    .victory-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      backdrop-filter: blur(10px);
+    }
+
+    .victory-modal.show {
+      display: flex;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-content {
+      background: linear-gradient(135deg, #1a1f3a, #2d1b4e);
+      padding: 50px 40px;
+      border-radius: 30px;
+      text-align: center;
+      max-width: 500px;
+      width: 90%;
+      border: 3px solid var(--accent);
+      box-shadow: 0 0 60px rgba(255, 215, 0, 0.6);
+      position: relative;
+      overflow: hidden;
+      animation: scaleIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    @keyframes scaleIn {
+      from { transform: scale(0); }
+      to { transform: scale(1); }
+    }
+
+    .confetti {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(circle, #ffd700 2px, transparent 2px),
+        radial-gradient(circle, #00f2fe 2px, transparent 2px),
+        radial-gradient(circle, #a619f8 2px, transparent 2px);
+      background-size: 50px 50px;
+      background-position: 0 0, 25px 25px, 50px 50px;
+      animation: confettiFall 3s linear infinite;
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    @keyframes confettiFall {
+      to { transform: translateY(100%); }
+    }
+
+    .trophy {
+      font-size: 5rem;
+      animation: bounce 1s infinite;
+      margin-bottom: 20px;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-20px); }
+    }
+
+    .modal-content h2 {
+      font-family: 'Russo One', sans-serif;
+      font-size: 2.5rem;
+      background: linear-gradient(135deg, var(--accent), var(--primary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 15px;
+      letter-spacing: 2px;
+    }
+
+    .victory-message {
+      font-size: 1.2rem;
+      color: var(--primary);
+      margin-bottom: 30px;
+    }
+
+    .final-stats {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .final-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .final-label {
+      font-size: 0.9rem;
+      color: var(--text-light);
+      opacity: 0.7;
+    }
+
+    .final-value {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--accent);
+      text-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+    }
+
+    .play-again-btn {
+      background: linear-gradient(135deg, var(--accent), #ff6b6b);
+      border: none;
+      padding: 18px 45px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      border-radius: 50px;
+      cursor: pointer;
+      color: #000;
+      font-family: 'Orbitron', sans-serif;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+    }
+
+    .play-again-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 50px rgba(255, 215, 0, 0.8);
+    }
+
+    /* ========================================
+       RESPONSIVE DESIGN
+       ======================================== */
+
+    @media (max-width: 900px) {
+      .maincontainer {
+        width: 95vw;
+        gap: 8px;
+        padding: 15px;
+      }
+
+      .scoreboard {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      h1 {
+        font-size: 2rem;
+      }
+
+      .game-controls {
+        width: 100%;
+      }
+
+      .restart-btn {
+        flex: 1;
+      }
+
+      .modal-content {
+        padding: 40px 25px;
+      }
+
+      .modal-content h2 {
+        font-size: 2rem;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .maincontainer {
+        grid-template-columns: repeat(4, 1fr);
+        grid-template-rows: repeat(6, 1fr);
+        aspect-ratio: 4 / 6;
+      }
+
+      .thefront::before {
+        font-size: 2rem;
+      }
+    }
